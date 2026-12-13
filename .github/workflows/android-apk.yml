@@ -1,0 +1,26 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ["android-app/**", ".github/workflows/android-apk.yml", "crates/**", "Cargo.lock", "Cargo.toml", "package.json"]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20', cache: npm }
+      - run: npm ci
+      - run: npm run build:wasm
+      - run: cp wasm/sculta.wasm android-app/app/src/main/assets/sculta.wasm
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.13' }
+      - run: gradle --no-daemon --stacktrace -p android-app :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: satya-sculta-debug, path: android-app/app/build/outputs/apk/release/app-release.apk }
