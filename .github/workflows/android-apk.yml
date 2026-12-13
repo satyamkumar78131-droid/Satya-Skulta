@@ -17,7 +17,10 @@ jobs:
       - run: npm ci
       - run: npm run build:wasm
       - run: cp wasm/sculta.wasm android-app/app/src/main/assets/sculta.wasm
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: 'yes'
+          log-accepted-android-sdk-licenses: 'false'
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.13' }
